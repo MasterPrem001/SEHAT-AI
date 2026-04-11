@@ -1,0 +1,14 @@
+# Python
+sehat-ai-backend/venv/
+sehat-ai-backend/__pycache__/
+sehat-ai-backend/*.pyc
+sehat-ai-backend/.env
+
+# Node
+sehat_frontend/node_modules/
+sehat_frontend/.next/
+sehat_frontend/.env.local
+sehat_frontend/.env
+
+# OS
+.DS_Store
