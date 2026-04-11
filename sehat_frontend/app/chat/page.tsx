@@ -186,6 +186,7 @@ function ChatContent() {
           message: userMessage,
           session_id: sessionId,
           conversation_history: history,
+          language: activeLang,
         }),
       })
 

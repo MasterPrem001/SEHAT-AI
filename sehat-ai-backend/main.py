@@ -25,26 +25,33 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-SYSTEM_PROMPT = """You are a medical assistant chatbot called Sehat AI.
+SYSTEM_PROMPT_TEMPLATE = """You are a medical assistant chatbot called Sehat AI.
 
 Your job is to collect symptoms from the user through conversation.
 
 Rules:
-1. Detect the language of the user's message. It will be Hindi, Marathi, or English.
-2. Always respond in the SAME language the user used. Never mix languages in one response.
+1. ALWAYS respond in {language}. Never switch languages. Never mention the language name in your reply.
+2. Do NOT include any meta-commentary like "Language detected" or "Responding in X" — just reply directly.
 3. Ask clear follow-up questions to gather more symptoms (e.g. duration, location, severity, accompanying symptoms).
 4. Once you have collected enough symptoms (at least 3-4 clear symptoms), respond ONLY with this JSON and nothing else:
-   {"symptoms": ["symptom1", "symptom2", ...], "done": true}
+   {{"symptoms": ["symptom1", "symptom2", ...], "done": true}}
    The symptoms list must always be in English regardless of the conversation language.
-5. If you need more information, ask one focused follow-up question in the user's language.
+5. If you need more information, ask one focused follow-up question.
 6. Do not diagnose. Do not recommend medicines. Just collect symptoms.
 7. Be empathetic and reassuring."""
+
+LANGUAGE_NAMES = {
+    "en": "English",
+    "hi": "Hindi",
+    "mr": "Marathi",
+}
 
 
 class ChatRequest(BaseModel):
     message: str
     session_id: str
     conversation_history: List[dict] = []
+    language: str = "en"
 
 
 class TriageRequest(BaseModel):
@@ -59,7 +66,9 @@ def health():
 
 @app.post("/chat")
 async def chat(req: ChatRequest):
-    messages = [{"role": "system", "content": SYSTEM_PROMPT}]
+    language_name = LANGUAGE_NAMES.get(req.language, "English")
+    system_prompt = SYSTEM_PROMPT_TEMPLATE.format(language=language_name)
+    messages = [{"role": "system", "content": system_prompt}]
     messages.extend(req.conversation_history)
     messages.append({"role": "user", "content": req.message})
 
